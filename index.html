@@ -1,0 +1,326 @@
+<!doctype html>
+<!--
+  The Longest Ticket: the free show's one page, about a real hunt for the key of Bitcoin Puzzle 71.
+  Static and self-contained. It reads data.json beside it (written by the updater) and counts on from that reading.
+  It loads nothing from other sites, and it says nothing that would change if the key were found.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self'; connect-src 'self'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Longest Ticket: the world's longest lottery ticket</title>
+<meta name="description" content="One small free server, one hidden key, 7.1 Bitcoin. It hides among 1.2 billion trillion numbers: about 6 million years to try that many. It could also hit tonight.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="The Longest Ticket">
+<meta property="og:description" content="One small free server, one hidden key, 7.1 Bitcoin. It hides among 1.2 billion trillion numbers: about 6 million years to try that many. It could also hit tonight.">
+<meta property="og:image" content="https://juan-de-costa-rica.github.io/the-longest-ticket/og.png">
+<meta property="og:url" content="https://juan-de-costa-rica.github.io/the-longest-ticket/">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#06070d;--line:#242844;--ink:#eef0ff;--dim:#969bc0;--gold:#ffc94a;--gold2:#fff0b8;--cyan:#38f5e0;
+ --mono:ui-monospace,"SF Mono",Menlo,Consolas,"DejaVu Sans Mono",monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html{background:var(--bg)}
+body{color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+ background:radial-gradient(900px 500px at 50% 0,#1b1440 0,transparent 70%),radial-gradient(700px 500px at 100% 45%,#06303a 0,transparent 65%),var(--bg)}
+a{color:var(--cyan);overflow-wrap:anywhere}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:#141730;border-radius:12px}
+button:focus-visible,a:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+main{max-width:460px;margin:0 auto;padding:10px 14px 30px;display:flex;flex-direction:column;gap:14px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:34px}
+.brand{font-weight:900;letter-spacing:.1em;font-size:16px;background:linear-gradient(100deg,#ffb020,var(--gold2) 45%,#ffb020);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tag{font:700 11px var(--mono);letter-spacing:.12em;border:1px solid var(--cyan);color:var(--cyan);border-radius:99px;padding:3px 9px;white-space:nowrap}
+h1{text-wrap:balance;font-size:34px;line-height:1.08;letter-spacing:-.015em;margin-top:6px}
+h1 em{font-style:normal;color:var(--gold);text-shadow:0 0 26px #ffc94a77}
+h2{font-size:19px;font-weight:800;margin-bottom:8px}
+.col{display:flex;flex-direction:column;gap:14px}
+.lead{color:var(--dim);margin-top:10px}
+.lead b{color:var(--ink)}
+.card{border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,#0d0f22,#080912);padding:16px}
+.cap{font:700 11px var(--mono);letter-spacing:.12em;color:var(--dim);text-transform:uppercase}
+
+#count{container-type:inline-size}
+#keys{font:900 min(32px,7.4cqw)/1.2 var(--mono);color:var(--cyan);text-shadow:0 0 22px #38f5e066;margin:6px 0 2px;white-space:nowrap;letter-spacing:-.03em}
+#reading{font-size:12px;color:var(--dim);margin-bottom:12px}
+#reading.old{color:var(--gold)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;border-top:1px solid var(--line);padding-top:10px;text-align:center}
+.stats b{display:block;font:800 17px var(--mono);white-space:nowrap}
+.stats span{display:block;font-size:11.5px;line-height:1.35;color:var(--dim)}
+.stats .gold b{color:var(--gold)}
+.odds{margin-top:10px;border-top:1px solid var(--line);padding-top:10px;text-align:center}
+.odds b{color:var(--gold)}
+
+ol{list-style:none;counter-reset:s}
+ol li{counter-increment:s;display:flex;gap:12px;padding:7px 0}
+ol li::before{content:counter(s);flex:none;width:28px;height:28px;border-radius:50%;border:1px solid var(--gold);color:var(--gold);font:800 13px/26px var(--mono);text-align:center}
+
+#match{container-type:inline-size}
+.hash{font:min(15px,4cqw)/1.6 var(--mono);color:var(--dim);white-space:nowrap;margin-bottom:8px}
+.hash b{color:#04201d;background:var(--cyan);border-radius:3px;box-shadow:0 0 14px #38f5e088}
+.verdict{font-size:19px;font-weight:900;color:var(--cyan)}
+.note{color:var(--dim);font-size:13px;margin-top:8px}
+.example{display:inline-block;font:700 10px var(--mono);letter-spacing:.14em;border:1px solid var(--gold);color:var(--gold);border-radius:5px;padding:1px 6px;margin-left:8px;vertical-align:3px}
+
+#tips{border-color:#6b5520;text-align:center}
+#qr{display:block;width:200px;height:200px;margin:12px auto;background:#fff;border-radius:10px}
+#addr{display:block;font:14px var(--mono);overflow-wrap:anywhere;user-select:all;margin:10px 0}
+#copy{padding:10px 18px;font-weight:800;background:linear-gradient(180deg,#ffd873,#f0a514);color:#2a1a00;border-color:#ffd873}
+footer{color:var(--dim);font-size:12px;text-align:center}
+
+@media (min-width:900px){
+ main{max-width:1100px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;padding:20px 24px 44px;align-items:start}
+ header,footer{grid-column:1/-1}
+ .col{display:flex;flex-direction:column;gap:18px}
+ h1{font-size:54px}
+ .lead{font-size:18px}
+ .brand{font-size:20px}
+}
+</style>
+</head>
+<body>
+<main>
+  <header><span class="brand">THE LONGEST TICKET</span><span class="tag">FREE SHOW</span></header>
+
+  <div class="col">
+    <section>
+      <h1>The world's longest<br><em>lottery ticket.</em></h1>
+      <p class="lead"><b>One small free server. One hidden key. 7.1 Bitcoin.</b></p>
+      <p class="lead">The key hides among about 1.2 billion trillion numbers. At the speed we last measured, trying that many takes about <b id="years">6 million</b> years. It could also hit tonight.</p>
+      <p class="lead">Terrible odds. We are very proud of them.</p>
+    </section>
+
+    <section class="card" id="count" aria-label="Counter">
+      <div class="cap">Keys tried since 8 September 2026</div>
+      <div id="keys">&hellip;</div>
+      <p id="reading">Loading our last reading.</p>
+      <noscript><p class="note">The counter needs JavaScript.</p></noscript>
+      <div class="stats">
+        <div><b id="speed">&hellip;</b><span>keys a second</span></div>
+        <div><b id="days">&hellip;</b><span>days since 8 September</span></div>
+        <div class="gold"><b>7.1 BTC</b><span id="usd">the prize</span></div>
+      </div>
+      <p class="odds">Chance of finding it in a year: <b>about 1 in <span id="chance">6 million</span></b></p>
+    </section>
+  </div>
+
+  <div class="col">
+    <section class="card">
+      <h2>How it works</h2>
+      <ol>
+        <li>7.1 Bitcoin sits at a public address. One secret number opens it.</li>
+        <li>The number is somewhere in a known range of about 1.2 billion trillion.</li>
+        <li>Our server jumps to random places in that range and tries key after key.</li>
+        <li>Each key makes an address. If it is the prize address, we found it.</li>
+      </ol>
+    </section>
+
+    <section class="card" id="match">
+      <h2>What is a match?<span class="example">EXAMPLE</span></h2>
+      <p class="note" style="margin:0 0 10px">Every key makes a fingerprint of 40 characters. The prize address shows us its fingerprint. Only all 40 the same wins.</p>
+      <div class="cap">The prize (real)</div>
+      <div class="hash"><b>f6f5431d25bb</b>f7b12e8add9af5e3475c44a0a5b8</div>
+      <div class="cap">Another key (made up)</div>
+      <div class="hash"><b>f6f5431d25bb</b>08c41e9a7d2b6035fa19c8e4b7d0</div>
+      <div class="verdict">12 characters match. Wins nothing.</div>
+      <p class="note">A long match is luck. It says nothing about where the key is.</p>
+    </section>
+
+    <section class="card">
+      <h2>The facts</h2>
+      <p class="note" style="margin:0">This is Bitcoin Puzzle 71, part of a public challenge from 2015. Others are free to search too, and someone else may get the prize first.</p>
+      <p class="note">The prize address is public. Check it yourself:<br>
+        <a href="https://mempool.space/address/1PWo3JeB9jrGwfHDNpdGK54CRas7fsVzXU" target="_blank" rel="noopener noreferrer">1PWo3JeB9jrGwfHDNpdGK54CRas7fsVzXU</a></p>
+    </section>
+
+    <section class="card" id="tips" hidden>
+      <h2>Keep the hunt on air</h2>
+      <p class="note" style="margin:0">A tip is a gift. It buys no ticket and no share of the prize.</p>
+      <canvas id="qr" role="img" aria-label="QR code of the Bitcoin tip address"></canvas>
+      <span id="addr"></span>
+      <button id="copy" type="button">Copy address</button>
+      <p class="note">Bitcoin only.</p>
+    </section>
+  </div>
+
+  <footer>The Longest Ticket is free to watch. Nothing is for sale here. This page has no trackers.</footer>
+</main>
+
+<script id="qrlib">
+"use strict";
+/**
+ * Encodes text as a QR code (byte mode, level M, versions 1 to 5) and returns rows of 0 and 1 without the quiet
+ * zone. Throws above 84 bytes. A mask from 0 to 7 may be forced; otherwise the lowest penalty wins.
+ */
+function qrMatrix(text, forced) {
+  const bytes = new TextEncoder().encode(text);
+  // Per version: data codewords per block, error codewords per block, blocks, alignment centre.
+  const table = [[16, 10, 1, 0], [28, 16, 1, 18], [44, 26, 1, 22], [32, 18, 2, 26], [43, 24, 2, 30]];
+  const ver = table.findIndex(t => bytes.length + 2 <= t[0] * t[2]) + 1;
+  if (!ver) throw new Error("qr: text too long");
+  const [per, ecc, blocks, centre] = table[ver - 1];
+  const bits = [];
+  const put = (v, n) => { for (let i = n - 1; i >= 0; i--) bits.push(v >> i & 1); };
+  put(4, 4); put(bytes.length, 8); bytes.forEach(b => put(b, 8)); put(0, 4);
+  const data = [];
+  for (let i = 0; i < bits.length; i += 8) data.push(parseInt(bits.slice(i, i + 8).join(""), 2));
+  for (let pad = 236; data.length < per * blocks; pad ^= 236 ^ 17) data.push(pad);
+
+  const mul = (a, b) => { let p = 0; for (let i = 7; i >= 0; i--) { p = p << 1 ^ (p >> 7) * 0x11d; p ^= (b >> i & 1) * a; } return p; };
+  let gen = [1], root = 1;
+  for (let i = 0; i < ecc; i++) {
+    gen = [...gen, 0].map((c, j) => c ^ (j ? mul(gen[j - 1], root) : 0));
+    root = mul(root, 2);
+  }
+  const split = [], checks = [];
+  for (let b = 0; b < blocks; b++) {
+    const block = data.slice(b * per, (b + 1) * per);
+    const rem = [...block, ...Array(ecc).fill(0)];
+    for (let i = 0; i < per; i++) { const f = rem[i]; gen.forEach((g, j) => rem[i + j] ^= mul(g, f)); }
+    split.push(block); checks.push(rem.slice(per));
+  }
+  const words = [];
+  for (let i = 0; i < per; i++) split.forEach(b => words.push(b[i]));
+  for (let i = 0; i < ecc; i++) checks.forEach(b => words.push(b[i]));
+
+  const n = 17 + 4 * ver;
+  const m = Array.from({length: n}, () => Array(n).fill(0));
+  const fixed = Array.from({length: n}, () => Array(n).fill(false));
+  const set = (x, y, v) => { if (x >= 0 && y >= 0 && x < n && y < n) { m[y][x] = v ? 1 : 0; fixed[y][x] = true; } };
+  for (let i = 0; i < n; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+  for (const [cx, cy] of [[3, 3], [n - 4, 3], [3, n - 4]])
+    for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) {
+      const d = Math.max(Math.abs(dx), Math.abs(dy));
+      set(cx + dx, cy + dy, d !== 2 && d !== 4);
+    }
+  if (centre)
+    for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++)
+      set(centre + dx, centre + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+  const format = mask => {
+    let rem = mask;
+    for (let i = 0; i < 10; i++) rem = rem << 1 ^ (rem >> 9) * 0x537;
+    const f = (mask << 10 | rem) ^ 0x5412, bit = i => f >> i & 1;
+    for (let i = 0; i <= 5; i++) set(8, i, bit(i));
+    set(8, 7, bit(6)); set(8, 8, bit(7)); set(7, 8, bit(8));
+    for (let i = 9; i < 15; i++) set(14 - i, 8, bit(i));
+    for (let i = 0; i < 8; i++) set(n - 1 - i, 8, bit(i));
+    for (let i = 8; i < 15; i++) set(8, n - 15 + i, bit(i));
+    set(8, n - 8, 1);
+  };
+  format(0);
+
+  let k = 0;
+  for (let right = n - 1; right >= 1; right -= 2) {
+    if (right === 6) right = 5;
+    for (let v = 0; v < n; v++) for (let j = 0; j < 2; j++) {
+      const x = right - j, y = (right + 1) & 2 ? v : n - 1 - v;
+      if (!fixed[y][x] && k < words.length * 8) { m[y][x] = words[k >> 3] >> (7 - (k & 7)) & 1; k++; }
+    }
+  }
+
+  const masks = [(x, y) => (x + y) % 2, (x, y) => y % 2, x => x % 3, (x, y) => (x + y) % 3,
+    (x, y) => (Math.floor(y / 2) + Math.floor(x / 3)) % 2, (x, y) => x * y % 2 + x * y % 3,
+    (x, y) => (x * y % 2 + x * y % 3) % 2, (x, y) => ((x + y) % 2 + x * y % 3) % 2];
+  const flip = i => { for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (!fixed[y][x] && masks[i](x, y) === 0) m[y][x] ^= 1; };
+  const penalty = () => {
+    let p = 0, dark = 0;
+    const lines = [...m.map(r => r.join("")), ...m.map((_, x) => m.map(r => r[x]).join(""))];
+    for (const line of lines) {
+      for (const run of line.match(/0{5,}|1{5,}/g) || []) p += run.length - 2;
+      p += 40 * (line.match(/(?=10111010000|00001011101)/g) || []).length;
+    }
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+      dark += m[y][x];
+      if (x && y && m[y][x] === m[y][x - 1] && m[y][x] === m[y - 1][x] && m[y][x] === m[y - 1][x - 1]) p += 3;
+    }
+    return p + 10 * Math.floor(Math.abs(dark * 20 - n * n * 10) / (n * n));
+  };
+  let best = forced;
+  if (best === undefined) {
+    let low = Infinity;
+    for (let i = 0; i < 8; i++) {
+      flip(i); format(i);
+      const p = penalty();
+      if (p < low) { low = p; best = i; }
+      flip(i);
+    }
+  }
+  flip(best); format(best);
+  return m;
+}
+</script>
+
+<script>
+"use strict";
+/** The Bitcoin address for tips. While it is empty the whole tip jar stays hidden. */
+const TIP_ADDRESS = "";
+
+const $ = id => document.getElementById(id);
+/** When the count began, the size of the puzzle's range, and the age at which a reading is too old to count from. */
+const SINCE = Date.UTC(2026, 8, 8), KEYSPACE = 2 ** 70, OLD_MS = 3 * 86400e3, YEAR_S = 31557600;
+
+/** A large count of years in words, to two figures: "6.2 million", or "6 million". */
+function words(n) {
+  const [size, name] = n >= 1e9 ? [1e9, " billion"] : n >= 1e6 ? [1e6, " million"] : [1, ""];
+  return Number((n / size).toPrecision(n / size < 10 ? 1 : 2)).toLocaleString("en-US") + name;
+}
+
+const when = ms => new Date(ms).toLocaleString("en-GB", {day: "numeric", month: "long", year: "numeric",
+  hour: "2-digit", minute: "2-digit", timeZone: "UTC"}) + " UTC";
+
+/** Shows the counter from one reading of data.json, and keeps counting while the reading is fresh. */
+function show(d) {
+  const read = Date.parse(d.read_at), total = d.total_keys, rate = d.rate_keys_per_sec, usd = d.btc_usd;
+  if (![read, total, rate, usd].every(v => Number.isFinite(v) && v > 0)) throw new Error("bad reading");
+  $("speed").textContent = (rate / 1e6).toFixed(2) + " million";
+  $("usd").textContent = "about $" + (Math.round(7.1 * usd / 1000) * 1000).toLocaleString("en-US");
+  $("years").textContent = words(KEYSPACE / rate / YEAR_S);
+  $("chance").textContent = words(KEYSPACE / rate / YEAR_S);
+  let wasOld = null;
+  const tick = () => {
+    const now = Date.now(), old = now - read > OLD_MS;
+    const at = old ? read : Math.max(now, read);
+    $("keys").textContent = Math.floor(total + rate * (old ? 0 : (at - read) / 1000)).toLocaleString("en-US");
+    $("days").textContent = Math.floor((now - SINCE) / 86400e3);
+    if (old !== wasOld) {
+      wasOld = old;
+      $("reading").className = old ? "old" : "";
+      $("reading").textContent = old
+        ? `Our last reading, ${when(read)}, is more than 3 days old. The counter has stopped there.`
+        : `An estimate, counted up from our last reading, ${when(read)}. The speed is from that reading.`;
+    }
+    requestAnimationFrame(tick);
+  };
+  tick();
+}
+
+fetch("data.json", {cache: "no-store"})
+  .then(r => r.ok ? r.json() : Promise.reject(new Error(r.status)))
+  .then(show)
+  .catch(() => {
+    $("reading").textContent = "The counter could not load our last reading. Try again later.";
+    for (const id of ["keys", "speed", "days"]) $(id).textContent = "?";
+  });
+
+if (TIP_ADDRESS) {
+  $("tips").hidden = false;
+  $("addr").textContent = TIP_ADDRESS;
+  const m = qrMatrix("bitcoin:" + TIP_ADDRESS), c = $("qr"), size = m.length + 8, px = 8;
+  c.width = c.height = size * px;
+  const g = c.getContext("2d");
+  g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
+  g.fillStyle = "#000";
+  m.forEach((row, y) => row.forEach((v, x) => { if (v) g.fillRect((x + 4) * px, (y + 4) * px, px, px); }));
+  $("copy").onclick = () => navigator.clipboard.writeText(TIP_ADDRESS).then(
+    () => { $("copy").textContent = "Copied"; },
+    () => { getSelection().selectAllChildren($("addr")); $("copy").textContent = "Selected: press copy"; });
+}
+</script>
+</body>
+</html>
