@@ -316,7 +316,8 @@ if (TIP_ADDRESS) {
   g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
   g.fillStyle = "#000";
   m.forEach((row, y) => row.forEach((v, x) => { if (v) g.fillRect((x + 4) * px, (y + 4) * px, px, px); }));
-  $("copy").onclick = () => navigator.clipboard.writeText(TIP_ADDRESS).then(
+  // A page served over plain http has no clipboard at all, so the call must not be made outside the chain.
+  $("copy").onclick = () => Promise.resolve().then(() => navigator.clipboard.writeText(TIP_ADDRESS)).then(
     () => { $("copy").textContent = "Copied"; },
     () => { getSelection().selectAllChildren($("addr")); $("copy").textContent = "Selected: press copy"; });
 }
